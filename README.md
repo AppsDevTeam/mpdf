@@ -26,21 +26,13 @@ Both can be overridden by the config, the client cannot.
 
 ## Why the client
 
-`whitelistStreamWrappers` blocks only schemes PHP has a stream wrapper for. Any other scheme goes on to
-the HTTP client of mPDF and the default one hands it to curl, which supports many more:
+mPDF fetches images and stylesheets referenced in the rendered HTML. Restricting `whitelistStreamWrappers`
+does not cover every way a reference can reach the network, so whenever the HTML can contain anything from
+a user (names, notes, rich text, an uploaded image ...), give mPDF the client that fetches nothing. mPDF then
+only logs the failed fetch and renders the document without the image.
 
-```html
-<img src="gopher://redis:6379/_FLUSHALL">
-<div style="background-image: url(dict://memcached:11211/stats)"></div>
-```
-
-Rendering such HTML connects to the host and sends the bytes after the path - SSRF into the internal
-network. It applies whenever the HTML can contain anything from a user (names, notes, rich text,
-an uploaded SVG ...). With `OfflineHttpClient` mPDF only logs the failed fetch and renders the document
-without the image.
-
-Images of the document have to be `data:` URIs or local files then (a local file needs its wrapper,
-e.g. `'whitelistStreamWrappers' => ['file']`, or a plain path).
+Images of the document have to be `data:` URIs or local files then (a plain path, or a file wrapper allowed
+in `whitelistStreamWrappers`).
 
 Own construction of mPDF can use just the client:
 
@@ -54,5 +46,5 @@ $mpdf = new \Mpdf\Mpdf($config, \ADT\Mpdf\OfflineHttpClient::createContainer());
 composer test
 ```
 
-The test renders `gopher://` and `dict://` references to a local socket and checks nothing connected
-(and that mPDF without the client does connect).
+The test renders references to a local socket and checks nothing connected (and that mPDF without
+the client does connect).

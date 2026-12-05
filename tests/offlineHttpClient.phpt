@@ -23,9 +23,9 @@ $connected = function () use ($server): bool {
 	return (bool) $connection;
 };
 
-// gopher:// has no PHP stream wrapper, so whitelistStreamWrappers does not block it
-$html = '<p>Text</p><img src="gopher://' . $address . '/_PING"><div style="background-image: url(dict://' . $address . '/info)">x</div>';
-$config = ['tempDir' => tempDir(), 'curlTimeout' => 1, 'curlExecutionTimeout' => 1];
+// http allowed in the whitelist: only the client keeps mPDF off the network
+$html = '<p>Text</p><img src="http://' . $address . '/x.png"><div style="background-image: url(http://' . $address . '/y.png)">x</div>';
+$config = ['tempDir' => tempDir(), 'curlTimeout' => 1, 'curlExecutionTimeout' => 1, 'whitelistStreamWrappers' => ['http']];
 
 
 test('mPDF of the factory connects nowhere and still renders the document', function () use ($html, $config, $connected) {
@@ -37,11 +37,7 @@ test('mPDF of the factory connects nowhere and still renders the document', func
 });
 
 
-test('without it whitelistStreamWrappers alone lets mPDF connect', function () use ($html, $config, $connected) {
-	if (!in_array('gopher', curl_version()['protocols'], true)) {
-		Tester\Environment::skip('curl without gopher');
-	}
-
+test('without it mPDF connects', function () use ($html, $config, $connected) {
 	$mpdf = new Mpdf($config + MpdfFactory::DEFAULT_CONFIG);
 	$mpdf->WriteHTML($html);
 	$mpdf->Output('', 'S');
