@@ -1,0 +1,21 @@
+{
+	"name": "adt/mpdf",
+	"description": "mPDF without network access - factory with safe defaults and an HTTP client that fetches nothing.",
+	"type": "library",
+	"license": "MIT",
+	"require": {
+		"php": ">=8.1",
+		"mpdf/mpdf": "^8.2"
+	},
+	"require-dev": {
+		"nette/tester": "^2.5"
+	},
+	"autoload": {
+		"psr-4": {
+			"ADT\\Mpdf\\": "src/"
+		}
+	},
+	"scripts": {
+		"test": "tester tests"
+	}
+}
